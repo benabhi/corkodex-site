@@ -40,5 +40,5 @@ document.addEventListener('visibilitychange',()=>{if(!AU)return;if(document.hidd
 for(const b of document.querySelectorAll('.compra,.mueve button,.banderas button'))b.addEventListener('click',()=>suena(b.matches('.compra')?'boton':b.closest('.mueve')?'papel':'pega'));
 for(const d of document.querySelectorAll('.faq summary'))d.addEventListener('click',()=>suena('papel'));
 const T=document.querySelector('.colgante');if(T)new IntersectionObserver(([e],o)=>{if(e.isIntersecting&&on){suena('hilo');o.disconnect()}},{threshold:.5}).observe(T);
-window.SONIDO={get:()=>({on,estado:AU?.state,fondo:fondo?.gain.value})};
+window.SONIDO={suena,get:()=>({on,estado:AU?.state,fondo:fondo?.gain.value})};
 }
