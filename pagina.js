@@ -35,22 +35,22 @@ function torsion([a,b,c,d,e,f,g,h]){const o=[],l=[],V=[],n=x=>x.toFixed(1);let x
   s+=m;x=X;y=Y;V.push([s,X,Y])}
   resto=z-s;return {o,l,s,m:V}}
 function medir(){const m=casa.getBoundingClientRect(),R=q=>{const r=(typeof q==='string'?document.querySelector(q):q).getBoundingClientRect();return {l:r.left-m.left,r:r.right-m.left,t:r.top-m.top,b:r.bottom-m.top,x:(r.left+r.right)/2-m.left,y:(r.top+r.bottom)/2-m.top,w:r.width}},w=casa.clientWidth,chica=w<=900,P=[],baja=[0,1],pon=(x,y,d)=>{const u=P[P.length-1];if(!u||y>u[1]+4)P.push([x,y,d])};
-  const o=R('.ovillo'),h=R('.hojas'),v=R('.promo'),T=R('.dentro h2'),ti=R('.titulo'),C=S.map(s=>R(s.querySelector('.cuadro'))),pn=R('.pantallas'),t3=R('.tres'),e=R('.ojal'),borde=v.l/2,costado=Math.max(26,w*.045);
+  const o=R('.ovillo'),h=R('.hojas'),v=R('.promo'),T=R('.dentro h2'),ti=R('.todo .titulo'),pt=R('.porque .titulo'),f3=R('.w3'),ot=R('.otra'),C=S.map(s=>R(s.querySelector('.cuadro'))),pn=R('.pantallas'),t3=R('.tres'),e=R('.ojal'),borde=v.l/2,costado=Math.max(26,w*.045);
   pon(o.r-3,o.b-22,[1,.35]);
   if(chica){ /* al lado del texto cuelga por el margen; de un lado al otro cruza detrás de los videos */
     const cuelga=(x,a,b)=>{const k=x<w/2?1:-1,z=borde*.3;pon(x,a,baja);if(b-a>260)pon(x+k*z,(a+b)/2,baja);pon(x,b,baja)};
-    pon(w*.5,h.y);cuelga(w-borde,T.t-6,T.b+6);pon(v.x,v.y);cuelga(borde,ti.t+10,ti.b-10);
+    pon(w*.5,h.y);cuelga(w-borde,T.t-6,T.b+6);pon(v.x,v.y);const u=R('.w1'),d=R('.w2'),fila=d.t<u.b;cuelga(fila?w-borde:borde,pt.t+10,pt.b-(fila?40:10));if(!fila)cuelga(borde,u.t,d.b);pon(f3.x,f3.t+3,fila?[-1,.16]:[1,.3]);pon(f3.x+(fila?-.1:.2)*f3.w,f3.y);cuelga(w-borde,ot.t+4,ot.b-4);cuelga(borde,ti.t+10,ti.b-10);
     C.forEach((c,i)=>{const f=R(S[i]),x=i%2?borde:w-borde;pon(c.x,c.y);cuelga(x,c.b+c.w*.09,f.b-6)});
     pon(pn.x,pn.y);cuelga(borde,pn.b+pn.w*.09,t3.b)
   }else{
-    const z=document.createRange();z.selectNodeContents(document.querySelector('.dentro h2'));const zi=z.getBoundingClientRect().left-m.left,g=Math.max(24,Math.min(w*.1,v.l-40>w*.06?v.l-40:w*.06,zi-34)),junto=zi-g<130;if(junto){pon(o.r+16,o.b+4,baja);pon(g,T.t-6,baja);pon(g,T.b,baja)}else{pon(o.r+58,o.b+44,baja);pon(g,T.y,baja)}pon(v.x,v.y);pon(costado,ti.y,baja);
+    const z=document.createRange();z.selectNodeContents(document.querySelector('.dentro h2'));const zi=z.getBoundingClientRect().left-m.left,g=Math.max(24,Math.min(w*.1,v.l-40>w*.06?v.l-40:w*.06,zi-34)),junto=zi-g<130;if(junto){pon(o.r+16,o.b+4,baja);pon(g,T.t-6,baja);pon(g,T.b,baja)}else{pon(o.r+58,o.b+44,baja);pon(g,T.y,baja)}pon(v.x,v.y);pon(w-costado,pt.y-20,baja);pon(f3.x,f3.t+5,[-1,.16]);pon(f3.x-f3.w*.1,f3.b-30,[-.5,1]);pon(w*.5,ot.b+54,[-1,.14]);pon(costado,ti.y,baja);
     C.forEach((c,i)=>pon(c.x+(i===4?c.w*.2:0),c.y));pon(pn.l+pn.w*.24,pn.y);pon(costado,t3.y,baja)
   }
   pon(e.x,e.y,chica?[1,.45]:[1,.8]);
   SV.setAttribute('width',w);SV.setAttribute('height',casa.offsetHeight);const NU=document.getElementById('nudo');NU.setAttribute('width',w);NU.setAttribute('height',casa.offsetHeight);for(const g of $$('.hebra g'))g.remove();
   resto=3;tramos=curvas(P).map((c,i)=>{const [a,b,...q]=c.map(x=>x.toFixed(1)),d=`M${a} ${b}C${q.join(' ')}`,g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=['s','b','h'].map(k=>`<path class="${k}" pathLength="1" d="${d}"/>`).join('')+'<path class="o"/><path class="l"/>';(i===P.length-2?NU:SV).append(g);const [o,l]=g.querySelectorAll('.o,.l');return {g,o,l,t:torsion(c),n:-1,p:-1}});
   /* el camino entero, para que la punta lo recorra a un paso que se pueda mirar: largo, altura alcanzada y si ahí la tapa un video */
-  const tapas=[v,pn,...C,...(chica?[h]:[])];camino=[];let L=0,alto=0;for(const t of tramos){t.d=L;for(const [k,x,y] of t.t.m){alto=Math.max(alto,y);camino.push([L+k,alto,tapas.some(q=>x>q.l+8&&x<q.r-8&&y>q.t+8&&y<q.b-8)])}L+=t.t.s}
+  const tapas=[v,pn,f3,...C,...(chica?[h]:[])];camino=[];let L=0,alto=0;for(const t of tramos){t.d=L;for(const [k,x,y] of t.t.m){alto=Math.max(alto,y);camino.push([L+k,alto,tapas.some(q=>x>q.l+8&&x<q.r-8&&y>q.t+8&&y<q.b-8)])}L+=t.t.s}
   seguir()}
 const M=$$('[data-m]'),cab=document.querySelector('header');
 /* la punta persigue el lugar que marca la pantalla con velocidad propia: sale y frena suave, y se apura solo donde no se la ve */
@@ -69,7 +69,7 @@ function seguir(){f=0;const H=innerHeight,m=casa.getBoundingClientRect().top;cab
   if(a!==ahora){if(ahora)calla(ahora);ahora=a;clearTimeout(espera);if(a)espera=setTimeout(()=>muestra(a),250)}}
 addEventListener('scroll',()=>{f||=requestAnimationFrame(seguir)},{passive:true});
 let ro=0;new ResizeObserver(()=>{cancelAnimationFrame(ro);ro=requestAnimationFrame(medir)}).observe(casa);
-if(!QUIETO){document.documentElement.classList.add('viva');const O=new IntersectionObserver(L=>{for(const {target:e,isIntersecting:x,boundingClientRect:r} of L)if(x||r.bottom<0){O.unobserve(e);e.classList.add('llego');if(e.matches('.etiqueta'))suena('hilo')}},{threshold:.3});for(const e of $$('.pantallas,.etiqueta'))O.observe(e)}
+if(!QUIETO){document.documentElement.classList.add('viva');const O=new IntersectionObserver(L=>{for(const {target:e,isIntersecting:x,boundingClientRect:r} of L)if(x||r.bottom<0){O.unobserve(e);e.classList.add('llego');if(e.matches('.etiqueta'))suena('hilo')}},{threshold:.3});for(const e of $$('.pantallas,.etiqueta,.uno'))O.observe(e)}
 document.fonts?.ready.then(medir);
 const pide=new URLSearchParams(location.search).get('l')||guarda('idioma')||(navigator.languages||[]).map(x=>x.slice(0,2)).find(x=>W.t[x])||'en';poner(pide);
 }
