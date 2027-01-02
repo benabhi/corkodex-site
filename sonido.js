@@ -1,7 +1,7 @@
 /* El sonido del viaje: arranca apagado; con el botón suenan los ruiditos de la app, una música suave y el aire de la cámara */
 {
 const B=document.querySelector('.son'),guarda=(k,v)=>{try{return v==null?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){}};
-let AU=null,RUIDO=null,fondo=null,aire=null,on=guarda('sonido')==='1',ultimo=0;
+let AU=null,RUIDO=null,musica=null,fondo=null,aire=null,on=guarda('sonido')==='1',ultimo=0;
 function salida(c){if(!c.sale){const t=c.createDynamicsCompressor(),g=c.sale=c.createGain();for(const [k,v] of [['threshold',-12],['knee',6],['ratio',12],['attack',.001],['release',.08]])t[k].value=v;g.gain.value=2.2;g.connect(t).connect(c.destination)}return c.sale}
 function golpe(c, en, f, vol, dura){ const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(f, en); o.frequency.exponentialRampToValueAtTime(f * .55, en + dura); g.gain.setValueAtTime(0, en); g.gain.linearRampToValueAtTime(vol, en + .002); g.gain.exponentialRampToValueAtTime(.0001, en + dura); o.connect(g).connect(salida(c)); o.start(en); o.stop(en + dura + .02); }
 function roce(c, en, f0, f1, q, vol, dura, sube = .3){
@@ -29,12 +29,16 @@ window.oye=(av,s)=>{let k=null;for(const q of Q){const p=av(q.n)>=q.a;if(p&&q.ya
 let sa=null,ta=0;
 function viento(s){const t=performance.now(),v=sa==null?0:Math.abs(s-sa)/Math.max(8,t-ta);sa=s;ta=t;if(aire&&on){const g=Math.min(.05,v*.018),c=AU.currentTime;aire.g.gain.cancelScheduledValues(c);aire.g.gain.setTargetAtTime(g,c,.12);aire.g.gain.setTargetAtTime(0,c+.16,.22);aire.f.frequency.setTargetAtTime(260+Math.min(520,v*150),c,.15)}}
 const mudo=()=>document.hidden||[...document.querySelectorAll('video:not(.muestra)')].some(v=>!v.paused&&!v.ended);
-function nivel(){if(fondo)fondo.gain.setTargetAtTime(on&&!mudo()?.34:0,AU.currentTime,on?.6:.15)}
-async function arranca(){try{AU||=new AudioContext();await AU.resume();if(!aire){salida(AU);const n=AU.createBuffer(1,AU.sampleRate*2,AU.sampleRate),d=n.getChannelData(0);let y=0;for(let i=0;i<d.length;i++)d[i]=y=y*.6+(Math.random()*2-1)*.4;const s=AU.createBufferSource(),f=AU.createBiquadFilter(),g=AU.createGain();s.buffer=n;s.loop=true;f.type='lowpass';f.frequency.value=300;g.gain.value=0;s.connect(f).connect(g).connect(AU.destination);s.start();aire={f,g}}
-if(!fondo){fondo=AU.createGain();fondo.gain.value=0;fondo.connect(AU.destination);const b=await AU.decodeAudioData(await(await fetch('musica.mp3')).arrayBuffer()),s=AU.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=.4;s.loopEnd=48.4;s.connect(fondo);s.start(0,.4)}nivel()}catch(e){}}
-function pinta(){B.setAttribute('aria-pressed',on)}
+function nivel(){if(fondo)fondo.gain.setTargetAtTime(on&&!mudo()?.34:0,AU.currentTime,on?.3:.15)}
+/* la música se baja antes de que haga falta, así empieza en el momento */
+const baja=()=>musica||=fetch('musica.mp3').then(r=>r.arrayBuffer()).catch(()=>musica=null);
+async function arranca(){try{baja();if(!AU){AU=new AudioContext();AU.onstatechange=pinta}await AU.resume();if(!aire){salida(AU);const n=AU.createBuffer(1,AU.sampleRate*2,AU.sampleRate),d=n.getChannelData(0);let y=0;for(let i=0;i<d.length;i++)d[i]=y=y*.6+(Math.random()*2-1)*.4;const s=AU.createBufferSource(),f=AU.createBiquadFilter(),g=AU.createGain();s.buffer=n;s.loop=true;f.type='lowpass';f.frequency.value=300;g.gain.value=0;s.connect(f).connect(g).connect(AU.destination);s.start();aire={f,g}}
+if(!fondo){fondo=AU.createGain();fondo.gain.value=0;fondo.connect(AU.destination);const b=await AU.decodeAudioData(await baja()),s=AU.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=.4;s.loopEnd=48.4;s.connect(fondo);s.start(0,.4)}nivel()}catch(e){}}
+/* el botón dice la verdad: encendido solo si de veras suena. El navegador no deja sonar nada hasta el primer toque en la página */
+function pinta(){B.setAttribute('aria-pressed',on&&AU?.state==='running')}
+for(const e of ['pointerenter','pointerdown','focus'])B.addEventListener(e,baja,{once:true});
 B.onclick=e=>{on=B.getAttribute('aria-pressed')!=='true';guarda('sonido',on?'1':'0');pinta();document.body.classList.add('oido');if(on)arranca().then(()=>suena('chinche'));else nivel()};
-pinta();if(on){document.body.classList.add('oido');const a=e=>{if(B.contains(e.target))return;removeEventListener('pointerup',a);removeEventListener('keydown',a);if(on)arranca()};addEventListener('pointerup',a);addEventListener('keydown',a)}
+pinta();if(on){document.body.classList.add('oido');const a=e=>{if(B.contains(e.target))return;removeEventListener('pointerup',a);removeEventListener('keydown',a);if(on)arranca()};addEventListener('pointerup',a);addEventListener('keydown',a);arranca()}
 for(const e of ['play','playing','pause','ended'])document.addEventListener(e,nivel,true);
 document.addEventListener('visibilitychange',()=>{if(!AU)return;if(document.hidden)AU.suspend();else if(on)AU.resume().then(nivel)});
 for(const b of document.querySelectorAll('.compra,.mueve button,.banderas button'))b.addEventListener('click',()=>suena(b.matches('.compra')?'boton':b.closest('.mueve')?'papel':'pega'));
