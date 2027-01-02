@@ -13,7 +13,7 @@ for(const c of $$('[data-v]'))c.querySelector('.play').onclick=()=>pasa(c,c.data
 const tienda=document.getElementById('tienda');for(const b of $$('main .compra,header .compra'))b.onclick=()=>COMPRA?location.assign(COMPRA):tienda.showModal();tienda.onclick=e=>{if(e.target===tienda)tienda.close()};
 
 /* el video grande también se ve en una ventana, desde arriba */
-const cine=document.getElementById('cine'),cc=cine.querySelector('.cuadro');document.querySelector('.mirar').onclick=()=>{cine.showModal();pasa(cc,'minuto2')};cine.querySelector('.cerrar').onclick=()=>cine.close();cine.onclick=e=>{if(e.target===cine)cine.close()};cine.onclose=()=>{const v=cc.firstChild;if(v){v.pause();setTimeout(()=>v.remove(),120)}};
+const cine=document.getElementById('cine'),cc=cine.querySelector('.cuadro');document.querySelector('.mirar').onclick=()=>{cine.showModal();pasa(cc,'minuto3')};cine.querySelector('.cerrar').onclick=()=>cine.close();cine.onclick=e=>{if(e.target===cine)cine.close()};cine.onclose=()=>{const v=cc.firstChild;if(v){v.pause();setTimeout(()=>v.remove(),120)}};
 /* cada fila: un video a la vista y sus temas al lado */
 const S=$$('.fila');S.forEach(s=>{for(const b of $$('.lista button',s))b.onclick=()=>elegir(s,b.dataset.q)});
 function elegir(s,q){for(const b of $$('.lista button',s))b.setAttribute('aria-pressed',b.dataset.q===q);const c=s.querySelector('.cuadro');c.dataset.v=q;for(const v of $$('video',c))v.remove();c.classList.remove('anda','puesto');c.querySelector('img').src=`img/${q}.webp`;const p=c.querySelector('.play');p.dataset.a='t_'+q;p.setAttribute('aria-label',de('t_'+q));suena('papel');muestra(s)}
